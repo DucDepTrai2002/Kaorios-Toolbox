@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigate_back">Kembali</string>
+    <string name="external_links">Tautan komunitas</string>
+    <string name="device_info">Informasi perangkat</string>
+    <string name="telegram_channel">Kanal Telegram</string>
+    <string name="telegram_discussion">Grup diskusi Telegram</string>
+    <string name="action_clear">Hapus</string>
+</resources>

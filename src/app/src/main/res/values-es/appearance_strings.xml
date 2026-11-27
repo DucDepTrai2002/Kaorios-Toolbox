@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigate_back">Atrás</string>
+    <string name="external_links">Enlaces de la comunidad</string>
+    <string name="device_info">Información del dispositivo</string>
+    <string name="telegram_channel">Canal de Telegram</string>
+    <string name="telegram_discussion">Grupo de debate de Telegram</string>
+    <string name="action_clear">Borrar</string>
+</resources>

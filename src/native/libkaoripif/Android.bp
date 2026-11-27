@@ -1,0 +1,16 @@
+cc_library_shared {
+    name: "libkaoripif_diagnostic",
+    srcs: ["diagnostic.cpp", "jni_bridge.cpp"],
+    cpp_std: "c++20",
+    cflags: ["-Wall", "-Wextra", "-Werror", "-fvisibility=hidden"],
+    shared_libs: ["liblog"],
+}
+
+cc_library_shared {
+    name: "libkaoripif",
+    srcs: ["installer.cpp", "installer_jni.cpp"],
+    cpp_std: "c++20",
+    cflags: ["-Wall", "-Wextra", "-Werror", "-fvisibility=hidden"],
+    shared_libs: ["liblog"],
+    system_ext_specific: true,
+}

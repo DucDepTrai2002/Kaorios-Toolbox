@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigate_back">Quay lại</string>
+    <string name="external_links">Liên kết cộng đồng</string>
+    <string name="device_info">Thông tin thiết bị</string>
+    <string name="telegram_channel">Kênh Telegram</string>
+    <string name="telegram_discussion">Thảo luận Telegram</string>
+    <string name="action_clear">Xóa</string>
+</resources>

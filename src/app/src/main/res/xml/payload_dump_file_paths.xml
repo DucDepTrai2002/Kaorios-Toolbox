@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Chia sẻ / mở file .img đã dump trên thư mục Download (cùng logic DumpUtil/PayloadOutputPaths). -->
+    <external-path name="payload_dump_download" path="Download" />
+</paths>

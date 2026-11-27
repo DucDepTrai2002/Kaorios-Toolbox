@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="file" path="Toolbox-data" />
+    <exclude domain="file" path="Toolbox-data/Keybox.xml" />
+    <exclude domain="file" path="Toolbox-data/.keybox-api-update" />
+</full-backup-content>

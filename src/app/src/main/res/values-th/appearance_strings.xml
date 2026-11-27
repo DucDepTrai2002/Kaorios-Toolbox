@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigate_back">ย้อนกลับ</string>
+    <string name="external_links">ลิงก์ชุมชน</string>
+    <string name="device_info">ข้อมูลอุปกรณ์</string>
+    <string name="telegram_channel">ช่อง Telegram</string>
+    <string name="telegram_discussion">กลุ่มสนทนา Telegram</string>
+    <string name="action_clear">ล้าง</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigate_back">Back</string>
+    <string name="external_links">Community links</string>
+    <string name="device_info">Device information</string>
+    <string name="telegram_channel">Telegram channel</string>
+    <string name="telegram_discussion">Telegram discussion</string>
+    <string name="action_clear">Clear</string>
+</resources>

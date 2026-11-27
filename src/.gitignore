@@ -1,0 +1,39 @@
+*.iml
+.gradle
+.kotlin/
+/local.properties
+/.idea/
+**/.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Project exclude paths
+/framework/build/
+/framework/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/
+__pycache__/
+*.pyc
+*.class
+
+# Signing credentials
+/KeySign/*
+!/KeySign/keystore.properties.example
+/keysign/
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pk8
+*.x509.pem
+keystore.properties
+
+# Local/agent-generated reports
+/FINAL_REPORT.md
+/PROGRESS_REPORT.md
+
+# Rust build artifacts
+target/
+**/target/

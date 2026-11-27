@@ -1,0 +1,11 @@
+# Exclude legacy Android Compose app, framework DEX stubs, and build artifacts from Linguist language stats
+app/** linguist-vendored
+framework/** linguist-vendored
+tools/** linguist-vendored
+keybox-contract/** linguist-vendored
+KeySign/** linguist-vendored
+gradle/** linguist-vendored
+
+# Ensure pure Rust native engine is recognized as dominant language
+rust_app/** linguist-detectable=true
+rust_core/** linguist-detectable=true

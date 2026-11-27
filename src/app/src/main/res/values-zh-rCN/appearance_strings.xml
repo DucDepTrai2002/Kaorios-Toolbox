@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigate_back">返回</string>
+    <string name="external_links">社区链接</string>
+    <string name="device_info">设备信息</string>
+    <string name="telegram_channel">Telegram 频道</string>
+    <string name="telegram_discussion">Telegram 讨论群</string>
+    <string name="action_clear">清空</string>
+</resources>

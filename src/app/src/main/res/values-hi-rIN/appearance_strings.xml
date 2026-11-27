@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navigate_back">वापस</string>
+    <string name="external_links">समुदाय के लिंक</string>
+    <string name="device_info">डिवाइस की जानकारी</string>
+    <string name="telegram_channel">Telegram चैनल</string>
+    <string name="telegram_discussion">Telegram चर्चा समूह</string>
+    <string name="action_clear">साफ़ करें</string>
+</resources>
