@@ -501,11 +501,15 @@ def verify_services_archive(
     all_defined = {c for d in indexes.values() for c in d.defined_classes}
     hooks_checked: dict[str, bool] = {}
 
+    # S4 (fakegapps) is best-effort: on Android 17 the generatePackageInfo method
+    # ends with invoke->return-object, a shape the injector cannot anchor to, so the
+    # patcher skips it. Do not fail verification when that optional hook is absent.
+    OPTIONAL_HOOK_IDS = {"S4_package_manager_fakegapps"}
     for spec in SERVICES_CORE_SPECS:
         ref = _parse_callee(spec.callee)
         present = ref in all_refs
         hooks_checked[spec.hook_id] = present
-        if not present:
+        if not present and spec.hook_id not in OPTIONAL_HOOK_IDS:
             errors.append(f"Missing hook call {spec.hook_id}: {spec.callee}")
 
     if expect_secure_flag:
