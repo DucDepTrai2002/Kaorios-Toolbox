@@ -83,9 +83,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/smali"
-          base="https://github.com/google/smali/releases/download/v${SMALI_VERSION}"
-          curl -fL -o "$RUNNER_TEMP/smali/baksmali.jar" "${base}/baksmali-${SMALI_VERSION}-fat.jar"
-          curl -fL -o "$RUNNER_TEMP/smali/smali.jar"    "${base}/smali-${SMALI_VERSION}-fat.jar"
+          base="https://github.com/baksmali/smali/releases/download/${SMALI_VERSION}"
+          curl -fL -o "$RUNNER_TEMP/smali/baksmali.jar" "${base}/baksmali-${SMALI_VERSION}-fat-release.jar"
+          curl -fL -o "$RUNNER_TEMP/smali/smali.jar"    "${base}/smali-${SMALI_VERSION}-fat-release.jar"
           echo "BAKSMALI_JAR=$RUNNER_TEMP/smali/baksmali.jar" >> "$GITHUB_ENV"
           echo "SMALI_JAR=$RUNNER_TEMP/smali/smali.jar"       >> "$GITHUB_ENV"
 
