@@ -103,10 +103,10 @@ jobs:
           set -euo pipefail
           python3 script/kaorios_patcher.py patch-framework \
             --input framework.jar --payload src/dist/classes.dex \
-            --output framework-kaorios.jar --enable-corepatch --report-json fw-report.json
+            --output framework-kaorios.jar --enable-corepatch --api 34 --report-json fw-report.json
           python3 script/kaorios_patcher.py patch-services \
             --input services.jar \
-            --output services-kaorios.jar --enable-secure-flag --enable-corepatch --report-json svc-report.json
+            --output services-kaorios.jar --enable-secure-flag --enable-corepatch --api 34 --report-json svc-report.json
 
       # ---- Fix HyperOS: bỏ final 6 field Build ----
       - name: De-finalize Build fields
