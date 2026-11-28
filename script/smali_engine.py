@@ -1017,8 +1017,17 @@ def patch_services_computer_engine(lines: list[str], filepath: str = "") -> tupl
     except TargetNotFoundError:
         pass
 
-    working = _apply_unconditional_s4(working)
-    status["S4"] = True
+    # S4 (fakegapps) is best-effort. On Android 17 ComputerEngine.generatePackageInfo
+    # ends with an invoke directly before return-object, a shape the fakegapps injector
+    # cannot anchor to. S4 is a minor hide/integrity helper and is never required
+    # downstream (the patcher only consumes S2/S3 status), so skip it instead of aborting
+    # the whole services patch.
+    try:
+        working = _apply_unconditional_s4(working)
+        status["S4"] = True
+    except SmaliPatchError as exc:
+        print(f"WARN: S4 fakegapps skipped on this ROM: {exc}", flush=True)
+        status["S4"] = False
     return working, status
 
 
