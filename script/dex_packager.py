@@ -385,8 +385,12 @@ def smali_assemble(
             text=True,
             check=False,
         )
-        if proc.returncode != 0:
-            raise DexPackagingError(f"smali jar failed: {proc.stderr or proc.stdout}")
+        if proc.returncode != 0 or not out_dex.exists():
+            raise DexPackagingError(
+                f"smali assemble failed (rc={proc.returncode}, "
+                f"out_exists={out_dex.exists()}) args={args}\n"
+                f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+            )
     else:
         assert toolchain.smali_bin is not None
         proc = subprocess.run(
@@ -395,8 +399,12 @@ def smali_assemble(
             text=True,
             check=False,
         )
-        if proc.returncode != 0:
-            raise DexPackagingError(f"smali failed: {proc.stderr or proc.stdout}")
+        if proc.returncode != 0 or not out_dex.exists():
+            raise DexPackagingError(
+                f"smali assemble failed (rc={proc.returncode}, "
+                f"out_exists={out_dex.exists()}) args={args}\n"
+                f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+            )
 
 
 def repack_archive_with_dex_replacements(
