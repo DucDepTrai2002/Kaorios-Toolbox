@@ -1,0 +1,133 @@
+name: Patch HyperOS A17 (Kaorios full + HyperOS fixes)
+
+# MỘT-NÚT: build payload Kaorios -> patch framework/services -> de-final Build.
+# Đặt file này vào .github/workflows/ trong FORK của bạn.
+# Yêu cầu trong repo: script/kaorios_patcher.py, script/kaorios_hook_spec.py,
+#   script/smali_engine.py, script/dex_packager.py (đã có sẵn),
+#   và thêm file script/definal_build.py (mình gửi riêng).
+# Khi chạy (tab Actions -> Run workflow): dán URL tải trực tiếp framework.jar + services.jar.
+
+on:
+  workflow_dispatch:
+    inputs:
+      framework_url:
+        description: "URL tải trực tiếp stock framework.jar (A17)"
+        required: true
+      services_url:
+        description: "URL tải trực tiếp stock services.jar (A17)"
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  ANDROID_ALL_VERSION: 17-robolectric-15733970
+  ANDROID_ALL_SHA256: f6a41ad548bb45cccd3b1d4774cb50d57826dd319b6e5accd6b6269876e12d71
+  SMALI_VERSION: "3.0.9"
+
+jobs:
+  patch:
+    name: Build payload + patch + de-final
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with: { fetch-depth: 1, persist-credentials: false }
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with: { cache-disabled: true }
+
+      # ---- Build Kaorios framework payload (classes.dex) ----
+      - name: Install Android SDK 37
+        run: |
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0"
+          [ -d "$ANDROID_SDK_ROOT/platforms/android-37" ] || ln -sfn android-37.0 "$ANDROID_SDK_ROOT/platforms/android-37"
+
+      - name: Merge AOSP API 37 stubs
+        run: |
+          set -euo pipefail
+          pub="$ANDROID_SDK_ROOT/platforms/android-37.0/android.jar"
+          core="$ANDROID_SDK_ROOT/platforms/android-37.0/core-for-system-modules.jar"
+          aa="$RUNNER_TEMP/android-all.jar"; md="$RUNNER_TEMP/merged"; mj="$RUNNER_TEMP/merged.jar"
+          url="org/robolectric/android-all/${ANDROID_ALL_VERSION}/android-all-${ANDROID_ALL_VERSION}.jar"
+          for base in https://repo.maven.apache.org/maven2 https://repo1.maven.org/maven2; do
+            curl -fL --retry 3 --retry-delay 5 -o "$aa" "$base/$url" && break
+          done
+          echo "${ANDROID_ALL_SHA256}  ${aa}" | sha256sum --check --strict
+          mkdir -p "$md"; unzip -q "$pub" -d "$md"; unzip -oq "$core" -d "$md"; unzip -oq "$aa" -d "$md"
+          jar --create --file "$mj" --no-manifest -C "$md" .
+          install -m 0644 "$mj" "$pub"
+
+      - name: Build framework payload DEX
+        working-directory: src
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew :framework:assembleRelease -x lintVitalRelease --no-daemon --stacktrace
+          apk="$(find framework/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
+          mkdir -p dist && unzip -p "$apk" classes.dex > dist/classes.dex
+          test -s dist/classes.dex
+
+      # ---- Smali toolchain (cho kaorios_patcher) ----
+      - name: Download smali/baksmali
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/smali"
+          base="https://github.com/google/smali/releases/download/v${SMALI_VERSION}"
+          curl -fL -o "$RUNNER_TEMP/smali/baksmali.jar" "${base}/baksmali-${SMALI_VERSION}-fat.jar"
+          curl -fL -o "$RUNNER_TEMP/smali/smali.jar"    "${base}/smali-${SMALI_VERSION}-fat.jar"
+          echo "BAKSMALI_JAR=$RUNNER_TEMP/smali/baksmali.jar" >> "$GITHUB_ENV"
+          echo "SMALI_JAR=$RUNNER_TEMP/smali/smali.jar"       >> "$GITHUB_ENV"
+
+      # ---- Tải jar stock của bạn ----
+      - name: Download stock jars
+        run: |
+          set -euo pipefail
+          curl -fL -o framework.jar "${{ inputs.framework_url }}"
+          curl -fL -o services.jar  "${{ inputs.services_url }}"
+          unzip -tq framework.jar >/dev/null && unzip -tq services.jar >/dev/null
+
+      # ---- Patch bằng kaorios_patcher (full) ----
+      - name: Patch framework + services
+        run: |
+          set -euo pipefail
+          python3 script/kaorios_patcher.py patch-framework \
+            --input framework.jar --payload src/dist/classes.dex \
+            --output framework-kaorios.jar --enable-corepatch --report-json fw-report.json
+          python3 script/kaorios_patcher.py patch-services \
+            --input services.jar \
+            --output services-kaorios.jar --enable-secure-flag --enable-corepatch --report-json svc-report.json
+
+      # ---- Fix HyperOS: bỏ final 6 field Build ----
+      - name: De-finalize Build fields
+        run: |
+          set -euo pipefail
+          python3 script/definal_build.py framework-kaorios.jar framework-final.jar
+
+      - name: Upload patched jars
+        uses: actions/upload-artifact@v4
+        with:
+          name: patched-jars-a17
+          path: |
+            framework-final.jar
+            services-kaorios.jar
+            fw-report.json
+            svc-report.json
+          if-no-files-found: error
+
+# ================= CÒN LẠI LÀM TAY (Dex Editor) =================
+# miui-services.jar KHONG qua workflow nay. Ap 3 patch man hinh con lai
+# (hoac chi notAllowCaptureDisplay neu dung --enable-secure-flag o tren):
+#   - services-kaorios.jar: them setSecureLocked + getDisableSecureWindows
+#   - miui-services.jar:    them notAllowCaptureDisplay
+# Tat ca doc Settings.Global "kaorios_secure_flag" (cong tac Kaorios).
