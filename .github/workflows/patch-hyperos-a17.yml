@@ -60,9 +60,17 @@ jobs:
           core="$ANDROID_SDK_ROOT/platforms/android-37.0/core-for-system-modules.jar"
           aa="$RUNNER_TEMP/android-all.jar"; md="$RUNNER_TEMP/merged"; mj="$RUNNER_TEMP/merged.jar"
           url="org/robolectric/android-all/${ANDROID_ALL_VERSION}/android-all-${ANDROID_ALL_VERSION}.jar"
-          for base in https://repo.maven.apache.org/maven2 https://repo1.maven.org/maven2; do
-            curl -fL --retry 3 --retry-delay 5 -o "$aa" "$base/$url" && break
+          ok=0
+          for base in \
+            https://maven-central.storage-download.googleapis.com/maven2 \
+            https://maven-central-asia.storage-download.googleapis.com/maven2 \
+            https://repo1.maven.org/maven2 \
+            https://repo.maven.apache.org/maven2 ; do
+            echo "Trying $base ..."
+            if curl -fL --retry 6 --retry-delay 10 --retry-all-errors -o "$aa" "$base/$url"; then ok=1; break; fi
+            sleep 10
           done
+          [ "$ok" = 1 ] || { echo "All mirrors failed for android-all.jar"; exit 1; }
           echo "${ANDROID_ALL_SHA256}  ${aa}" | sha256sum --check --strict
           mkdir -p "$md"; unzip -q "$pub" -d "$md"; unzip -oq "$core" -d "$md"; unzip -oq "$aa" -d "$md"
           jar --create --file "$mj" --no-manifest -C "$md" .
